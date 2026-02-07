@@ -1,65 +1,100 @@
-import Image from "next/image";
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Calendar, Clock, Settings } from 'lucide-react'
+
+// 仮のスタッフリスト（後でSupabaseから取得）
+const STAFF_LIST = [
+  { id: '1', name: '田中太郎' },
+  { id: '2', name: '佐藤花子' },
+  { id: '3', name: '鈴木一郎' },
+  { id: '4', name: '高橋美咲' },
+  { id: '5', name: '伊藤健太' },
+]
 
 export default function Home() {
+  const router = useRouter()
+  const [selectedStaff, setSelectedStaff] = useState('')
+
+  const handleNavigate = (path: string) => {
+    if (!selectedStaff) {
+      alert('スタッフを選択してください')
+      return
+    }
+    router.push(`${path}?staff=${selectedStaff}`)
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
+      <div className="max-w-md mx-auto px-4 py-12">
+        {/* ヘッダー */}
+        <div className="text-center mb-10">
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            ナツソマレ
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+          <p className="text-gray-500">勤怠管理システム</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* スタッフ選択 */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            あなたの名前を選択
+          </label>
+          <select
+            value={selectedStaff}
+            onChange={(e) => setSelectedStaff(e.target.value)}
+            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-gray-50"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <option value="">選択してください</option>
+            {STAFF_LIST.map((staff) => (
+              <option key={staff.id} value={staff.id}>
+                {staff.name}
+              </option>
+            ))}
+          </select>
         </div>
-      </main>
+
+        {/* メニュー */}
+        <div className="space-y-4">
+          <button
+            onClick={() => handleNavigate('/staff')}
+            className="w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center gap-4 hover:shadow-md transition-shadow"
+          >
+            <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+              <Calendar className="w-6 h-6 text-orange-600" />
+            </div>
+            <div className="text-left">
+              <h2 className="font-semibold text-gray-800">シフト希望を出す</h2>
+              <p className="text-sm text-gray-500">希望の日時を登録</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => handleNavigate('/staff/timecard')}
+            className="w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center gap-4 hover:shadow-md transition-shadow"
+          >
+            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+              <Clock className="w-6 h-6 text-blue-600" />
+            </div>
+            <div className="text-left">
+              <h2 className="font-semibold text-gray-800">タイムカード</h2>
+              <p className="text-sm text-gray-500">出勤・退勤を記録</p>
+            </div>
+          </button>
+        </div>
+
+        {/* 管理者リンク */}
+        <div className="mt-12 text-center">
+          <button
+            onClick={() => router.push('/admin')}
+            className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-gray-600"
+          >
+            <Settings className="w-4 h-4" />
+            管理者ページ
+          </button>
+        </div>
+      </div>
     </div>
-  );
+  )
 }
